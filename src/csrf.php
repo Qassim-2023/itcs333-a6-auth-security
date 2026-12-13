@@ -25,4 +25,33 @@ function start_secure_session(): void
 
 function csrf_token(): string
 {
-    start_secure_
+    start_secure_session();
+    if (empty($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_validate(?string $token): bool
+{
+    start_secure_session();
+    return isset($_SESSION['csrf'])
+        && is_string($_SESSION['csrf'])
+        && $token !== null
+        && hash_equals($_SESSION['csrf'], $token);
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="'
+        . htmlspecialchars(csrf_token(), ENT_QUOTES) . '">';
+}
+
+function csrf_require(): void
+{
+    $t = $_POST['csrf_token'] ?? null;
+    if (!csrf_validate(is_string($t) ? $t : null)) {
+        http_response_code(403);
+        exit('Invalid CSRF token');
+    }
+}
