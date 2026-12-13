@@ -2,24 +2,27 @@
 declare(strict_types=1);
 
 /**
- * ITCS333 A6 starter — implement CSRF token helpers.
+ * ITCS333 A6 — CSRF token helpers.
  * A token is stored in the session and required on state-changing POSTs.
  */
 
-function csrf_token(): string
+function start_secure_session(): void
 {
-    // TODO: return the session's CSRF token, generating one if absent
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
     }
-    return '';
+    ini_set('session.use_strict_mode', '1');
+    ini_set('session.use_only_cookies', '1');
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => !empty($_SERVER['HTTPS']),
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
+    session_start();
 }
 
-function csrf_validate(?string $token): bool
+function csrf_token(): string
 {
-    // TODO: return true when $token matches the session's token
-    if (session_status() !== PHP_SESSION_ACTIVE) {
-        session_start();
-    }
-    return false;
-}
+    start_secure_
