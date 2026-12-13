@@ -14,4 +14,4 @@ if (empty($_SESSION['user_id'])) {
   <h1>Dashboard</h1>
   <p>Welcome, <?= htmlspecialchars((string)$_SESSION['username']) ?>.</p>
   <p><a href="logout.php">Logout</a></p>
-</body></html>
+</body>
