@@ -1,6 +1,7 @@
 <?php
-require __DIR__ . '/../src/csrf.php';
-require __DIR__ . '/../src/users.php';
+declare(strict_types=1);
+require_once __DIR__ . '/../src/users.php';
+require_once __DIR__ . '/../src/csrf.php';
 start_secure_session();
 
 $error = '';
@@ -10,26 +11,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = (string)($_POST['password'] ?? '');
 
     $user = user_find($username);
-    if ($user && password_verify($password, $user['password_hash'])) {
+    if ($user !== null && password_verify($password, $user['password_hash'])) {
         session_regenerate_id(true);
-        $_SESSION['user_id']  = $user['id'];
+        $_SESSION['user_id']  = (int)$user['id'];
         $_SESSION['username'] = $user['username'];
-        unset($_SESSION['csrf']);
-        header('Location: dashboard.php');
+        header('Location: dashboard.php', true, 302);
         exit;
     }
     http_response_code(401);
     $error = 'Invalid username or password.';
 }
 ?>
-<!doctype html>
-<html><body>
-<h1>Login</h1>
-<?php if ($error): ?><p><?= htmlspecialchars($error) ?></p><?php endif; ?>
-<form method="post">
-  <?= csrf_field() ?>
-  <input name="username" required>
-  <input name="password" type="password" required>
-  <button>Login</button>
-</form>
-</body></html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Login</title></head>
+<body>
+  <h1>Login</h1>
+  <?php if ($error !== ''): ?><p><?= htmlspecialchars($error) ?></p><?php endif; ?>
+  <form method="post"
