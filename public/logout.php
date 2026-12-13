@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
-// ITCS333 A6 reference solution — logout.
-session_start();
+require __DIR__ . '/../src/csrf.php';
+start_secure_session();
+
 $_SESSION = [];
 if (ini_get('session.use_cookies')) {
     $p = session_get_cookie_params();
